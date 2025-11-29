@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RetroMac OS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Import Jersey 20 Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Jersey+20&display=swap" rel="stylesheet">
+    
+    <style>
+      body {
+        /* Global Font Application */
+        font-family: 'Jersey 20', sans-serif;
+        
+        background-color: #000000; /* Black background for CRT bezel effect */
+        overflow: hidden;
+        user-select: none;
+        
+        /* Pixel fonts often look better without antialiasing */
+        -webkit-font-smoothing: none; 
+        -moz-osx-font-smoothing: grayscale;
+        font-weight: 400;
+        font-size: 18px; /* Jersey 20 tends to be legible at slightly larger sizes */
+      }
+
+      /* Custom scrollbar for retro feel */
+      ::-webkit-scrollbar {
+        width: 16px;
+        background: #fff;
+        border-left: 1px solid #000;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAIklEQVQIW2NkQAKrVq36zwjjgzjwqgABWA04wXAALg5UDwIAZD4F961161QAAAAASUVORK5CYII=') repeat;
+        border: 1px solid #000;
+      }
+      ::-webkit-scrollbar-button {
+        background: #fff;
+        border: 1px solid #000;
+        height: 16px;
+      }
+
+      /* Classic 50% Gray Dither Pattern (Checkerboard) */
+      .retro-desktop {
+        background-color: #ffffff;
+        background-image: conic-gradient(
+          #000 0deg 90deg,
+          #fff 90deg 180deg,
+          #000 180deg 270deg,
+          #fff 270deg 360deg
+        );
+        background-size: 4px 4px; 
+      }
+
+      /* Window Title Bar Stripes */
+      .stripe-bg {
+        background: repeating-linear-gradient(
+          0deg,
+          #000,
+          #000 1px,
+          #fff 1px,
+          #fff 2px
+        );
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

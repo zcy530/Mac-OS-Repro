@@ -1,0 +1,5 @@
+{
+  "name": "RetroMac OS",
+  "description": "A fully functional web-based replica of the classic Macintosh operating system featuring window management, Notepad, Paint, Calculator, and a Gemini-powered AI Assistant.",
+  "requestFramePermissions": []
+}
