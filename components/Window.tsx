@@ -6,12 +6,16 @@ interface WindowProps {
   onClose: (id: AppID) => void;
   onFocus: (id: AppID) => void;
   onMove: (id: AppID, x: number, y: number) => void;
+  onResize?: (id: AppID, width: number, height: number) => void;
   children: React.ReactNode;
 }
 
-export const Window: React.FC<WindowProps> = ({ windowState, onClose, onFocus, onMove, children }) => {
+export const Window: React.FC<WindowProps> = ({ windowState, onClose, onFocus, onMove, onResize, children }) => {
   const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
   const dragStartPos = useRef({ x: 0, y: 0 });
+  const resizeStartPos = useRef({ x: 0, y: 0 });
+  const startSize = useRef({ width: 0, height: 0 });
   
   const handleMouseDown = (e: React.MouseEvent) => {
     onFocus(windowState.id);
@@ -22,20 +26,38 @@ export const Window: React.FC<WindowProps> = ({ windowState, onClose, onFocus, o
     };
   };
 
+  const handleResizeMouseDown = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onFocus(windowState.id);
+    setIsResizing(true);
+    resizeStartPos.current = { x: e.clientX, y: e.clientY };
+    startSize.current = {
+      width: windowState.size?.width ?? 400,
+      height: windowState.size?.height ?? 300
+    };
+  };
+
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (isDragging) {
         const newX = e.clientX - dragStartPos.current.x;
         const newY = e.clientY - dragStartPos.current.y;
         onMove(windowState.id, newX, newY);
+      } else if (isResizing && onResize) {
+        const deltaX = e.clientX - resizeStartPos.current.x;
+        const deltaY = e.clientY - resizeStartPos.current.y;
+        const newWidth = Math.max(200, startSize.current.width + deltaX);
+        const newHeight = Math.max(150, startSize.current.height + deltaY);
+        onResize(windowState.id, newWidth, newHeight);
       }
     };
 
     const handleMouseUp = () => {
       setIsDragging(false);
+      setIsResizing(false);
     };
 
-    if (isDragging) {
+    if (isDragging || isResizing) {
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
     }
@@ -44,13 +66,13 @@ export const Window: React.FC<WindowProps> = ({ windowState, onClose, onFocus, o
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, windowState.id, onMove]);
+  }, [isDragging, isResizing, windowState.id, onMove, onResize]);
 
   if (!windowState.isOpen) return null;
 
   return (
     <div
-      className="absolute flex flex-col bg-white border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)]"
+      className="absolute flex flex-col bg-white border-2 border-black shadow-[4px_4px_0_0_rgba(0,0,0,1)] rounded-md overflow-hidden"
       style={{
         left: windowState.position.x,
         top: windowState.position.y,
@@ -86,7 +108,7 @@ export const Window: React.FC<WindowProps> = ({ windowState, onClose, onFocus, o
             </button>
         </div>
 
-        <span className="font-bold bg-white px-4 z-10 mx-auto text-xl tracking-wide relative top-[1px]">
+        <span className="font-bold bg-white px-4 z-10 mx-auto tracking-wide relative top-[1px]">
           {windowState.title}
         </span>
 
@@ -98,6 +120,20 @@ export const Window: React.FC<WindowProps> = ({ windowState, onClose, onFocus, o
       <div className="flex-1 overflow-auto bg-white relative">
         {children}
       </div>
+
+      {/* Resize Handle */}
+      {onResize && (
+        <div
+          className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize z-50 bg-white border-t border-l border-black flex items-center justify-center"
+          onMouseDown={handleResizeMouseDown}
+        >
+          <svg viewBox="0 0 10 10" className="w-full h-full">
+            <line x1="0" y1="10" x2="10" y2="0" stroke="black" strokeWidth="1" />
+            <line x1="4" y1="10" x2="10" y2="4" stroke="black" strokeWidth="1" />
+            <line x1="8" y1="10" x2="10" y2="8" stroke="black" strokeWidth="1" />
+          </svg>
+        </div>
+      )}
     </div>
   );
 };

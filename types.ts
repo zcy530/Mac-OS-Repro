@@ -1,7 +1,6 @@
-
-
 export enum AppID {
   FINDER = 'finder',
+  HARD_DRIVE = 'hard_drive',
   NOTEPAD = 'notepad',
   PAINT = 'paint',
   CALCULATOR = 'calculator',
@@ -19,6 +18,9 @@ export interface WindowState {
   position: { x: number; y: number };
   size?: { width: number; height: number };
   isMinimized: boolean;
+  content?: string;
+  openedFileId?: string;
+  openedFileName?: string;
 }
 
 export interface DragState {
@@ -35,4 +37,14 @@ export interface SystemSettings {
   fontSize: 'small' | 'medium' | 'large';
   fontFamily: string;
   language: 'en' | 'zh' | 'ja';
+}
+
+export interface FileSystemItem {
+  id: string;
+  name: string;
+  type: 'folder' | 'document' | 'app';
+  parentId: string; // 'root' for top level
+  content?: string; // For documents
+  appId?: AppID; // For apps
+  icon?: string;
 }

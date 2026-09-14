@@ -1,41 +1,119 @@
-
-
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MenuBar } from './components/MenuBar';
 import { Window } from './components/Window';
 import { Notepad } from './components/apps/Notepad';
-import { Paint } from './components/apps/Paint';
+import { Paint, PaintRef } from './components/apps/Paint';
 import { Calculator } from './components/apps/Calculator';
 import { AiAssistant } from './components/apps/AiAssistant';
 import { AlarmClock } from './components/apps/AlarmClock';
 import { Puzzle } from './components/apps/Puzzle';
 import { ControlPanel } from './components/apps/ControlPanel';
-import { WindowState, AppID, SystemSettings } from './types';
+import { Finder } from './components/apps/Finder';
+import { WindowState, AppID, SystemSettings, FileSystemItem } from './types';
 
 const INITIAL_WINDOWS: WindowState[] = [
+  { id: AppID.HARD_DRIVE, title: 'Macintosh HD', isOpen: false, zIndex: 1, position: { x: 50, y: 50 }, size: { width: 560, height: 350 }, isMinimized: false },
   { id: AppID.NOTEPAD, title: 'Notepad', isOpen: false, zIndex: 1, position: { x: 100, y: 100 }, size: { width: 400, height: 300 }, isMinimized: false },
-  { id: AppID.PAINT, title: 'MacPaint', isOpen: false, zIndex: 1, position: { x: 150, y: 150 }, size: { width: 500, height: 400 }, isMinimized: false },
+  { id: AppID.PAINT, title: 'MacPaint', isOpen: false, zIndex: 1, position: { x: 0, y: 38 }, size: { width: 1024, height: 700 }, isMinimized: false },
   { id: AppID.CALCULATOR, title: 'Calculator', isOpen: false, zIndex: 1, position: { x: 200, y: 200 }, size: { width: 260, height: 380 }, isMinimized: false },
   { id: AppID.AI_ASSISTANT, title: 'Knowledge Nav', isOpen: false, zIndex: 1, position: { x: 300, y: 80 }, size: { width: 400, height: 500 }, isMinimized: false },
-  { id: AppID.ALARM_CLOCK, title: 'Alarm Clock', isOpen: false, zIndex: 1, position: { x: 500, y: 50 }, size: { width: 200, height: 100 }, isMinimized: false },
+  { id: AppID.ALARM_CLOCK, title: 'Alarm Clock', isOpen: false, zIndex: 1, position: { x: 500, y: 50 }, size: { width: 320, height: 380 }, isMinimized: false },
   { id: AppID.PUZZLE, title: 'Puzzle', isOpen: false, zIndex: 1, position: { x: 250, y: 150 }, size: { width: 200, height: 250 }, isMinimized: false },
-  { id: AppID.CONTROL_PANEL, title: 'Control Panel', isOpen: false, zIndex: 1, position: { x: 80, y: 80 }, size: { width: 500, height: 320 }, isMinimized: false },
+  { id: AppID.CONTROL_PANEL, title: 'Control Panel', isOpen: false, zIndex: 1, position: { x: 80, y: 80 }, size: { width: 640, height: 420 }, isMinimized: false },
   { id: AppID.FINDER, title: 'Finder', isOpen: true, zIndex: 0, position: { x: 0, y: 0 }, isMinimized: true } // Virtual window for desktop
+];
+
+const INITIAL_FILES: FileSystemItem[] = [
+  { id: 'apps', name: 'Applications', type: 'folder', parentId: 'root' },
+  { id: 'docs', name: 'Documents', type: 'folder', parentId: 'root' },
+  { id: 'music', name: 'Music', type: 'folder', parentId: 'root' },
+  { id: 'pics', name: 'Pictures', type: 'folder', parentId: 'root' },
+  { id: 'readme', name: 'ReadMe', type: 'document', parentId: 'root', content: 'Welcome to RetroMac OS!' },
+  { id: 'sysinfo', name: 'System Info', type: 'document', parentId: 'root', content: 'RetroMac OS v1.0' },
+  
+  // Apps in Applications folder
+  { id: 'app-notepad', name: 'Notepad', type: 'app', parentId: 'apps', appId: AppID.NOTEPAD, icon: 'doc' },
+  { id: 'app-paint', name: 'MacPaint', type: 'app', parentId: 'apps', appId: AppID.PAINT, icon: 'paint' },
+  { id: 'app-calc', name: 'Calculator', type: 'app', parentId: 'apps', appId: AppID.CALCULATOR, icon: 'calc' },
+  { id: 'app-alarm', name: 'Alarm Clock', type: 'app', parentId: 'apps', appId: AppID.ALARM_CLOCK, icon: 'clock' },
+  { id: 'app-ai', name: 'AI Assistant', type: 'app', parentId: 'apps', appId: AppID.AI_ASSISTANT, icon: 'ai' },
+  { id: 'app-puzzle', name: 'Puzzle', type: 'app', parentId: 'apps', appId: AppID.PUZZLE, icon: 'puzzle' },
+  { id: 'app-cp', name: 'Control Panel', type: 'app', parentId: 'apps', appId: AppID.CONTROL_PANEL, icon: 'cp' },
 ];
 
 export default function App() {
   const [windows, setWindows] = useState<WindowState[]>(INITIAL_WINDOWS);
   const [topZIndex, setTopZIndex] = useState(10);
+  const [files, setFiles] = useState<FileSystemItem[]>(INITIAL_FILES);
+  const paintRef = React.useRef<PaintRef>(null);
   
   // Global System Settings
   const [settings, setSettings] = useState<SystemSettings>({
     volume: 3,
     brightness: 10,
     fontSize: 'medium',
-    fontFamily: 'Jersey 20',
+    fontFamily: 'Noto Sans Mono',
     language: 'en'
   });
+
+  // Click Sound Effect
+  useEffect(() => {
+    const playClickSound = () => {
+      // Only play if volume is > 0
+      if (settings.volume === 0) return;
+
+      const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContext) return;
+      
+      const ctx = new AudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      // Mechanical Keyboard Switch Simulation (Blue Switch Style)
+      // Combining a high-pitched "click" with a low-pitched "thock" (bottom out).
+
+      // 1. The "Click" (High pitched snap mechanism)
+      const oscClick = ctx.createOscillator();
+      const gainClick = ctx.createGain();
+      oscClick.connect(gainClick);
+      gainClick.connect(ctx.destination);
+      
+      oscClick.type = 'square';
+      oscClick.frequency.setValueAtTime(1200, ctx.currentTime);
+      oscClick.frequency.exponentialRampToValueAtTime(800, ctx.currentTime + 0.01);
+      
+      // Sharp, short click
+      gainClick.gain.setValueAtTime((settings.volume / 7) * 0.15, ctx.currentTime);
+      gainClick.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.01);
+      
+      oscClick.start();
+      oscClick.stop(ctx.currentTime + 0.01);
+
+      // 2. The "Thock" (Keycap hitting the plate)
+      const oscThock = ctx.createOscillator();
+      const gainThock = ctx.createGain();
+      oscThock.connect(gainThock);
+      gainThock.connect(ctx.destination);
+
+      oscThock.type = 'triangle';
+      oscThock.frequency.setValueAtTime(300, ctx.currentTime);
+      oscThock.frequency.exponentialRampToValueAtTime(50, ctx.currentTime + 0.05);
+
+      // Deeper body sound
+      gainThock.gain.setValueAtTime((settings.volume / 7) * 0.3, ctx.currentTime);
+      gainThock.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+
+      oscThock.start();
+      oscThock.stop(ctx.currentTime + 0.05);
+    };
+
+    const handleClick = () => {
+      playClickSound();
+    };
+
+    window.addEventListener('mousedown', handleClick);
+    return () => window.removeEventListener('mousedown', handleClick);
+  }, [settings.volume]);
 
   const openWindow = (id: AppID) => {
     setWindows(prev => prev.map(w => {
@@ -47,8 +125,32 @@ export default function App() {
     setTopZIndex(prev => prev + 1);
   };
 
+  const openDocument = (item: FileSystemItem) => {
+    setWindows(prev => prev.map(w => {
+      if (w.id === AppID.NOTEPAD) {
+        return { 
+          ...w, 
+          isOpen: true, 
+          zIndex: topZIndex + 1, 
+          isMinimized: false, 
+          content: item.content,
+          openedFileId: item.id,
+          openedFileName: item.name
+        };
+      }
+      return w;
+    }));
+    setTopZIndex(prev => prev + 1);
+  };
+
   const closeWindow = (id: AppID) => {
-    setWindows(prev => prev.map(w => w.id === id ? { ...w, isOpen: false } : w));
+    setWindows(prev => prev.map(w => w.id === id ? { 
+      ...w, 
+      isOpen: false,
+      content: undefined,
+      openedFileId: undefined,
+      openedFileName: undefined
+    } : w));
   };
 
   const focusWindow = (id: AppID) => {
@@ -58,6 +160,14 @@ export default function App() {
 
   const moveWindow = (id: AppID, x: number, y: number) => {
     setWindows(prev => prev.map(w => w.id === id ? { ...w, position: { x, y } } : w));
+  };
+
+  const resizeWindow = (id: AppID, width: number, height: number) => {
+    setWindows(prev => prev.map(w => w.id === id ? { ...w, size: { width, height } } : w));
+  };
+
+  const addFile = (file: FileSystemItem) => {
+    setFiles(prev => [...prev, file]);
   };
 
   const handleMenuSelect = (action: string) => {
@@ -103,8 +213,32 @@ export default function App() {
 
   // Render Logic
   const renderApp = (id: AppID) => {
+    const windowState = windows.find(w => w.id === id);
     switch (id) {
-      case AppID.NOTEPAD: return <Notepad />;
+      case AppID.HARD_DRIVE: return <Finder onOpenApp={openWindow} onOpenDocument={openDocument} files={files} />;
+      case AppID.NOTEPAD: return <Notepad 
+        key={windowState?.openedFileId || 'notepad-app'}
+        initialContent={windowState?.content}
+        initialFilename={windowState?.openedFileName}
+        onSave={(name, content) => {
+          if (windowState?.openedFileId) {
+            setFiles(prev => prev.map(f => 
+              f.id === windowState.openedFileId 
+                ? { ...f, content, name }
+                : f
+            ));
+          } else {
+            addFile({
+              id: `doc-${Date.now()}`,
+              name,
+              type: 'document',
+              parentId: 'docs',
+              content
+            });
+          }
+        }} 
+        onClose={() => closeWindow(AppID.NOTEPAD)}
+      />;
       case AppID.PAINT: return <Paint />;
       case AppID.CALCULATOR: return <Calculator />;
       case AppID.AI_ASSISTANT: return <AiAssistant />;
@@ -118,17 +252,18 @@ export default function App() {
 
   // Compute Global Styles based on Settings
   const screenStyle: React.CSSProperties = {
-    fontFamily: settings.fontFamily,
-    fontSize: settings.fontSize === 'small' ? '14px' : settings.fontSize === 'large' ? '24px' : '18px',
+    fontFamily: `"${settings.fontFamily}", sans-serif`,
+    fontSize: settings.fontSize === 'small' ? '16px' : settings.fontSize === 'large' ? '26px' : '20px',
     filter: `brightness(${0.5 + (settings.brightness / 15) * 0.7})`
   };
 
   const t = (key: string) => {
     const dict: Record<string, Record<string, string>> = {
-      'Hard Drive': { en: 'Hard Drive', zh: '硬盘', ja: 'ハードドライブ' },
+      'Macintosh HD': { en: 'Macintosh HD', zh: 'Macintosh HD', ja: 'Macintosh HD' },
       'Notepad': { en: 'Notepad', zh: '记事本', ja: 'ノートパッド' },
       'MacPaint': { en: 'MacPaint', zh: '画板', ja: 'Macペイント' },
       'Calculator': { en: 'Calculator', zh: '计算器', ja: '計算機' },
+      'Alarm Clock': { en: 'Alarm Clock', zh: '闹钟', ja: '目覚まし時計' },
       'AI Assistant': { en: 'AI Assistant', zh: 'AI助手', ja: 'AIアシスタント' },
       'Trash': { en: 'Trash', zh: '废纸篓', ja: 'ゴミ箱' },
     };
@@ -142,39 +277,62 @@ export default function App() {
           className="w-full h-full max-w-[1280px] bg-white relative overflow-hidden flex flex-col rounded-lg shadow-2xl"
           style={screenStyle}
       >
-          <MenuBar onMenuSelect={handleMenuSelect} language={settings.language} />
+          <MenuBar 
+            onMenuSelect={handleMenuSelect} 
+            language={settings.language}
+            isPaintOpen={windows.find(w => w.id === AppID.PAINT)?.isOpen}
+            onPaintSave={() => paintRef.current?.save()}
+            onPaintClose={() => closeWindow(AppID.PAINT)}
+          />
           
           {/* Desktop Area */}
           <div className="flex-1 retro-desktop relative overflow-hidden p-4">
             
             {/* Right Aligned Disk Icons */}
-            <div className="absolute top-4 right-4 flex flex-col items-end gap-6 z-0">
-              <DesktopIcon label={t("Hard Drive")} icon="hdd" onClick={() => {}} />
+            <div className="absolute top-4 right-12 flex flex-col items-end gap-6 z-0">
+              <DesktopIcon label={t("Macintosh HD")} icon="hdd" onClick={() => openWindow(AppID.HARD_DRIVE)} />
               <DesktopIcon label={t("Notepad")} icon="doc" onClick={() => openWindow(AppID.NOTEPAD)} />
               <DesktopIcon label={t("MacPaint")} icon="paint" onClick={() => openWindow(AppID.PAINT)} />
               <DesktopIcon label={t("Calculator")} icon="calc" onClick={() => openWindow(AppID.CALCULATOR)} />
+              <DesktopIcon label={t("Alarm Clock")} icon="clock" onClick={() => openWindow(AppID.ALARM_CLOCK)} />
               <DesktopIcon label={t("AI Assistant")} icon="ai" onClick={() => openWindow(AppID.AI_ASSISTANT)} />
             </div>
 
             {/* Trash Icon (Bottom Right) */}
-            <div className="absolute bottom-4 right-4 z-0">
+            <div className="absolute bottom-4 right-12 z-0">
                <DesktopIcon label={t("Trash")} icon="trash" onClick={() => {}} />
             </div>
 
             {/* Windows */}
-            {windows.map(win => (
-                win.id !== AppID.FINDER && (
+            {windows.map(win => {
+                // Special case for Paint: Render full screen without Window wrapper
+                if (win.id === AppID.PAINT) {
+                    if (!win.isOpen) return null;
+                    return (
+                        <div 
+                            key={win.id} 
+                            className="absolute inset-0 z-50 bg-white"
+                            style={{ zIndex: win.zIndex }}
+                            onMouseDown={() => focusWindow(win.id)}
+                        >
+                            <Paint ref={paintRef} onClose={() => closeWindow(AppID.PAINT)} />
+                        </div>
+                    );
+                }
+
+                return win.id !== AppID.FINDER && (
                     <Window
                         key={win.id}
                         windowState={win}
                         onClose={closeWindow}
                         onFocus={focusWindow}
                         onMove={moveWindow}
+                        onResize={resizeWindow}
                     >
                         {renderApp(win.id)}
                     </Window>
-                )
-            ))}
+                );
+            })}
           </div>
       </div>
     </div>
@@ -185,12 +343,81 @@ export default function App() {
 const DesktopIcon: React.FC<{ label: string; icon: string; onClick: () => void }> = ({ label, icon, onClick }) => {
     const renderSvg = () => {
         switch(icon) {
-            case 'hdd': return <path d="M4 6h16v12H4z M6 10h12v1H6z" fill="white" stroke="currentColor" strokeWidth="2" />;
-            case 'doc': return <path d="M6 2h8l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="white" stroke="currentColor" strokeWidth="2" />;
-            case 'paint': return <path d="M12 2L2 12l4 4 10-10z M2 22h20" fill="white" stroke="currentColor" strokeWidth="2" />;
-            case 'calc': return <rect x="4" y="2" width="16" height="20" rx="2" fill="white" stroke="currentColor" strokeWidth="2" />;
-            case 'ai': return <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z M12 6v12 M6 12h12" fill="white" stroke="currentColor" strokeWidth="2" />;
-            case 'trash': return <path d="M3 6h18 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="white" stroke="currentColor" strokeWidth="2" />;
+            case 'hdd': return (
+                <>
+                    {/* Floppy Disk Body */}
+                    <path d="M5 3 H19 V21 H5 V3 Z" fill="white" stroke="currentColor" strokeWidth="2" />
+                    {/* Shutter */}
+                    <path d="M8 3 V9 H16 V3" fill="white" stroke="currentColor" strokeWidth="2" />
+                    {/* Label Area */}
+                    <path d="M7 14 H17 V19 H7 V14 Z" fill="white" stroke="currentColor" strokeWidth="2" />
+                </>
+            );
+            case 'doc': return (
+                <>
+                    {/* Notepad Page */}
+                    <path d="M6 3 H18 V21 H6 V3 Z" fill="white" stroke="currentColor" strokeWidth="2" />
+                    {/* Lines */}
+                    <path d="M9 8 H15" stroke="currentColor" strokeWidth="2" />
+                    <path d="M9 12 H15" stroke="currentColor" strokeWidth="2" />
+                    <path d="M9 16 H15" stroke="currentColor" strokeWidth="2" />
+                    {/* Spiral Binding Hints */}
+                    <path d="M4 6 H8" stroke="currentColor" strokeWidth="2" />
+                    <path d="M4 10 H8" stroke="currentColor" strokeWidth="2" />
+                    <path d="M4 14 H8" stroke="currentColor" strokeWidth="2" />
+                    <path d="M4 18 H8" stroke="currentColor" strokeWidth="2" />
+                </>
+            );
+            case 'paint': return (
+                <>
+                    {/* Brush Handle */}
+                    <path d="M18 4 L14 8 L10 20 L12 22 L20 10 L22 6 L18 4 Z" fill="white" stroke="currentColor" strokeWidth="2" />
+                    {/* Brush Detail */}
+                    <path d="M14 8 L20 10" stroke="currentColor" strokeWidth="1" />
+                    {/* Paint Blob */}
+                    <path d="M4 16 C2 16 2 20 4 22 C6 24 10 24 10 22" fill="none" stroke="currentColor" strokeWidth="2" />
+                </>
+            );
+            case 'calc': return (
+                <>
+                    {/* Calculator Body */}
+                    <rect x="5" y="2" width="14" height="20" rx="2" fill="white" stroke="currentColor" strokeWidth="2" />
+                    {/* Screen */}
+                    <rect x="7" y="5" width="10" height="4" fill="white" stroke="currentColor" strokeWidth="1" />
+                    {/* Buttons */}
+                    <rect x="7" y="11" width="3" height="3" fill="currentColor" />
+                    <rect x="12" y="11" width="3" height="3" fill="currentColor" />
+                    <rect x="7" y="15" width="3" height="3" fill="currentColor" />
+                    <rect x="12" y="15" width="3" height="3" fill="currentColor" />
+                </>
+            );
+            case 'clock': return (
+              <>
+                <circle cx="12" cy="12" r="9" fill="white" stroke="currentColor" strokeWidth="2" />
+                <path d="M12 7v5l3 3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                <path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2" stroke="currentColor" strokeWidth="2" />
+              </>
+            );
+            case 'ai': return (
+                <>
+                    <path d="M4 8 H20 V20 H4 Z" fill="white" stroke="currentColor" strokeWidth="2" />
+                    <path d="M8 12 H16" stroke="currentColor" strokeWidth="2" />
+                    <path d="M8 16 H16" stroke="currentColor" strokeWidth="2" />
+                    <path d="M12 4 V8" stroke="currentColor" strokeWidth="2" />
+                    <path d="M6 4 L6 8" stroke="currentColor" strokeWidth="2" />
+                    <path d="M18 4 L18 8" stroke="currentColor" strokeWidth="2" />
+                </>
+            );
+            case 'trash': return (
+                <>
+                    <path d="M5 6h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+                    <path d="M7 6v14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V6" fill="white" stroke="currentColor" strokeWidth="2"/>
+                    <path d="M10 6V4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2" fill="white" stroke="currentColor" strokeWidth="2"/>
+                    <line x1="10" y1="10" x2="10" y2="18" stroke="currentColor" strokeWidth="2"/>
+                    <line x1="12" y1="10" x2="12" y2="18" stroke="currentColor" strokeWidth="2"/>
+                    <line x1="14" y1="10" x2="14" y2="18" stroke="currentColor" strokeWidth="2"/>
+                </>
+            );
             default: return null;
         }
     }
@@ -204,7 +431,7 @@ const DesktopIcon: React.FC<{ label: string; icon: string; onClick: () => void }
             {renderSvg()}
         </svg>
       </div>
-      <span className="bg-white border-2 border-transparent px-1 group-hover:border-black group-hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)] text-center leading-tight font-bold text-lg">
+      <span className="bg-white border-2 border-transparent px-1 group-hover:border-black group-hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)] text-center leading-tight font-bold">
         {label}
       </span>
     </div>

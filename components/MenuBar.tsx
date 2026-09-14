@@ -13,9 +13,18 @@ interface MenuItem {
 interface MenuBarProps {
   onMenuSelect: (action: string) => void;
   language: SystemSettings['language'];
+  isPaintOpen?: boolean;
+  onPaintSave?: () => void;
+  onPaintClose?: () => void;
 }
 
-export const MenuBar: React.FC<MenuBarProps> = ({ onMenuSelect, language }) => {
+export const MenuBar: React.FC<MenuBarProps> = ({ 
+  onMenuSelect, 
+  language,
+  isPaintOpen,
+  onPaintSave,
+  onPaintClose
+}) => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [time, setTime] = useState<string>('');
   const menuRef = useRef<HTMLDivElement>(null);
@@ -157,8 +166,8 @@ export const MenuBar: React.FC<MenuBarProps> = ({ onMenuSelect, language }) => {
             className={`h-full px-4 flex items-center justify-center ${activeMenu === 'apple' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
             onClick={() => handleMenuClick('apple')}
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-               <path d="M17.3,6.3c-0.2-2.6-2.1-4.5-4.5-4.5c-1.8,0-3.2,1-4,2.4C8,3.5,7.3,3.3,6.6,3.3c-2.9,0-5.3,2.4-5.3,5.3c0,2.9,2.4,5.3,5.3,5.3c0.7,0,1.4-0.2,2-0.5c0.5,1.2,1.7,2.1,3,2.1c0.7,0,1.4-0.3,1.9-0.7c0.1,0.6,0.5,1.1,1.1,1.1h0.2c0.2,0,0.4-0.2,0.4-0.4V9.6c0-0.2-0.2-0.4-0.4-0.4h-0.2c-0.6,0-1.1,0.5-1.1,1.1c0,0.1,0,0.2,0.1,0.2c-0.3,0.3-0.7,0.5-1.1,0.5c-0.9,0-1.6-0.7-1.6-1.6c0-0.9,0.7-1.6,1.6-1.6c0.6,0,1.1,0.3,1.4,0.8c0.2-0.1,0.4-0.1,0.6-0.1C15.6,8.5,17.3,7.5,17.3,6.3z M6.6,12.5c-2.1,0-3.9-1.7-3.9-3.9c0-2.1,1.7-3.9,3.9-3.9c0.9,0,1.7,0.3,2.3,0.8C8.5,6.2,8.1,7.1,8.1,8c0,0.9,0.3,1.7,0.8,2.4C8.4,11.8,7.5,12.5,6.6,12.5z" />
+            <svg width="20" height="20" viewBox="0 0 384 512" fill="currentColor" className="w-5 h-5">
+               <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 52.3-11.4 69.5-34.3z"/>
             </svg>
           </button>
           {activeMenu === 'apple' && renderDropdown(menus.apple)}
@@ -167,7 +176,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ onMenuSelect, language }) => {
         {/* File Menu */}
         <div className="relative h-full">
           <button 
-            className={`h-full px-4 text-xl tracking-wide font-bold ${activeMenu === 'file' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
+            className={`h-full px-4 tracking-wide font-bold ${activeMenu === 'file' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
             onClick={() => handleMenuClick('file')}
           >
             {t('File')}
@@ -178,7 +187,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ onMenuSelect, language }) => {
         {/* Edit Menu */}
         <div className="relative h-full">
           <button 
-            className={`h-full px-4 text-xl tracking-wide font-bold ${activeMenu === 'edit' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
+            className={`h-full px-4 tracking-wide font-bold ${activeMenu === 'edit' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
             onClick={() => handleMenuClick('edit')}
           >
             {t('Edit')}
@@ -189,7 +198,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ onMenuSelect, language }) => {
         {/* View Menu */}
         <div className="relative h-full">
           <button 
-            className={`h-full px-4 text-xl tracking-wide font-bold ${activeMenu === 'view' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
+            className={`h-full px-4 tracking-wide font-bold ${activeMenu === 'view' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
             onClick={() => handleMenuClick('view')}
           >
             {t('View')}
@@ -200,7 +209,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({ onMenuSelect, language }) => {
         {/* Special Menu */}
         <div className="relative h-full">
           <button 
-            className={`h-full px-4 text-xl tracking-wide font-bold ${activeMenu === 'special' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
+            className={`h-full px-4 tracking-wide font-bold ${activeMenu === 'special' ? 'bg-black text-white' : 'active:bg-black active:text-white'}`}
             onClick={() => handleMenuClick('special')}
           >
             {t('Special')}
@@ -209,8 +218,15 @@ export const MenuBar: React.FC<MenuBarProps> = ({ onMenuSelect, language }) => {
         </div>
 
       </div>
-      <div className="text-xl px-4 font-bold tracking-wide">
-        {time}
+      <div className="px-4 font-bold tracking-wide flex items-center space-x-4">
+        {isPaintOpen ? (
+          <>
+            <button onClick={onPaintSave} className="hover:underline">Save</button>
+            <button onClick={onPaintClose} className="hover:underline">Close</button>
+          </>
+        ) : (
+          time
+        )}
       </div>
     </div>
   );

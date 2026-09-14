@@ -101,16 +101,16 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({ settings, onUpdate }
       <div className="flex-1 flex flex-col gap-[3px] overflow-hidden">
         
         {/* Row 1: Date & Time */}
-        <div className="h-12 bg-white border-2 border-black flex items-center justify-between px-4 text-xl font-bold font-mono shrink-0">
+        <div className="h-12 bg-white border-2 border-black flex items-center justify-between px-4 font-bold font-mono shrink-0">
             <div>{date.toLocaleDateString()}</div>
             <div>{date.toLocaleTimeString()}</div>
         </div>
 
         {/* Row 2: Brightness & Language */}
-        <div className="h-32 flex gap-[3px] shrink-0">
+        <div className="h-40 flex gap-[3px] shrink-0">
             {/* Brightness */}
             <div className="flex-1 bg-white border-2 border-black p-2 flex flex-col items-center justify-center min-w-0">
-                 <div className="text-sm font-bold mb-1 border-b-2 border-black w-full text-center">
+                 <div className="font-bold mb-1 border-b-2 border-black w-full text-center">
                     {t('Brightness')}
                  </div>
                  <div className="flex items-center w-full justify-between px-2 gap-2 mt-1">
@@ -129,11 +129,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({ settings, onUpdate }
             </div>
 
             {/* Language */}
-            <div className="w-32 bg-white border-2 border-black p-2 flex flex-col items-center shrink-0">
-                 <div className="text-sm font-bold mb-1 border-b-2 border-black w-full text-center">
+            <div className="w-40 bg-white border-2 border-black p-2 flex flex-col items-center shrink-0">
+                 <div className="font-bold mb-1 border-b-2 border-black w-full text-center shrink-0">
                      {t('Language')}
                  </div>
-                 <div className="flex flex-col w-full mt-1 pl-2">
+                 <div className="flex flex-col w-full mt-1 pl-2 overflow-y-auto">
                      <label className="flex items-center cursor-pointer hover:bg-black hover:text-white px-1">
                          <div className={`w-4 h-4 border-2 border-black mr-2 flex items-center justify-center ${settings.language === 'en' ? 'bg-black' : 'bg-white'}`}>
                             {settings.language === 'en' && <div className="w-2 h-2 bg-white"></div>}
@@ -196,11 +196,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({ settings, onUpdate }
             </div>
 
             {/* Font Size */}
-            <div className="w-28 border-2 border-black p-1 flex flex-col shrink-0">
+            <div className="w-40 border-2 border-black p-1 flex flex-col shrink-0">
                 <div className="text-center font-bold border-b-2 border-black mb-1 shrink-0">
                     {t('Size')}
                 </div>
-                 <div className="flex flex-col gap-1">
+                 <div className="flex flex-col gap-1 overflow-y-auto">
                      {['small', 'medium', 'large'].map(s => (
                          <div 
                             key={s} 
